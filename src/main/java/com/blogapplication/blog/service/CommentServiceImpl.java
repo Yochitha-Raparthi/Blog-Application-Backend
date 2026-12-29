@@ -3,10 +3,12 @@ package com.blogapplication.blog.service;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.blogapplication.blog.dto.CommentRequestDTO;
 import com.blogapplication.blog.dto.CommentResponseDTO;
@@ -41,7 +43,10 @@ public class CommentServiceImpl implements CommentService {
 
         if (auth == null || !auth.isAuthenticated()
                 || "anonymousUser".equals(auth.getPrincipal())) {
-            throw new IllegalStateException("User is not authenticated");
+        	throw new ResponseStatusException(
+        		    HttpStatus.UNAUTHORIZED,
+        		    "User is not authenticated"
+        		);
         }
 
         return userRepo.findByEmail(auth.getName())
@@ -106,7 +111,10 @@ public class CommentServiceImpl implements CommentService {
         Comment comment = getComment(commentId);
 
         if (!comment.getUser().getUserId().equals(user.getUserId())) {
-            throw new IllegalStateException("You cannot update this comment");
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "You cannot update this comment"
+            );
         }
 
         comment.setContent(dto.getContent());
@@ -120,7 +128,10 @@ public class CommentServiceImpl implements CommentService {
         Comment comment = getComment(commentId);
 
         if (!comment.getUser().getUserId().equals(user.getUserId())) {
-            throw new IllegalStateException("You cannot delete this comment");
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "You cannot delete this comment"
+            );
         }
 
         commentRepo.delete(comment);
