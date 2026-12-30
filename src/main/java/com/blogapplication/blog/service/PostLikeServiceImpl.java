@@ -1,9 +1,12 @@
+
 package com.blogapplication.blog.service;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.blogapplication.blog.exception.UserNotFoundException;
 import com.blogapplication.blog.model.Post;
@@ -21,34 +24,46 @@ public class PostLikeServiceImpl implements PostLikeService {
     private final PostRepository postRepo;
     private final UserRepository userRepo;
 
-    public PostLikeServiceImpl(PostLikeRepository likeRepo,
-                               PostRepository postRepo,
-                               UserRepository userRepo) {
+    public PostLikeServiceImpl(
+            PostLikeRepository likeRepo,
+            PostRepository postRepo,
+            UserRepository userRepo) {
         this.likeRepo = likeRepo;
         this.postRepo = postRepo;
         this.userRepo = userRepo;
     }
 
     private User getLoggedInUser() {
+
         Authentication auth =
             SecurityContextHolder.getContext().getAuthentication();
 
         if (auth == null || !auth.isAuthenticated()
                 || "anonymousUser".equals(auth.getPrincipal())) {
-            throw new IllegalStateException("User is not authenticated");
+            throw new ResponseStatusException(
+                HttpStatus.UNAUTHORIZED,
+                "User is not authenticated"
+            );
         }
 
         return userRepo.findByEmail(auth.getName())
-            .orElseThrow(() -> new UserNotFoundException("User not found"));
+            .orElseThrow(() ->
+                new UserNotFoundException("User not found"));
     }
 
     private Post getPost(Long postId) {
+
         return postRepo.findById(postId)
-            .orElseThrow(() -> new IllegalArgumentException("Post not found"));
+            .orElseThrow(() ->
+                new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Post not found"
+                ));
     }
 
     @Override
     public void likePost(Long postId) {
+
         User user = getLoggedInUser();
         Post post = getPost(postId);
 
@@ -69,6 +84,7 @@ public class PostLikeServiceImpl implements PostLikeService {
 
     @Override
     public void unlikePost(Long postId) {
+
         User user = getLoggedInUser();
         getPost(postId);
 
@@ -79,6 +95,7 @@ public class PostLikeServiceImpl implements PostLikeService {
     @Override
     @Transactional(readOnly = true)
     public boolean hasUserLikedPost(Long postId) {
+
         User user = getLoggedInUser();
         getPost(postId);
 
@@ -89,7 +106,9 @@ public class PostLikeServiceImpl implements PostLikeService {
     @Override
     @Transactional(readOnly = true)
     public long getLikeCount(Long postId) {
+
         getPost(postId);
+
         return likeRepo.countByPost_PostId(postId);
     }
 }
