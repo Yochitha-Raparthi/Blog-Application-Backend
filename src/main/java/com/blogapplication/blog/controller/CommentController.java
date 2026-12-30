@@ -1,3 +1,4 @@
+
 package com.blogapplication.blog.controller;
 
 import java.util.List;
@@ -31,16 +32,21 @@ public class CommentController {
         return commentService.getCommentsByPostId(postId);
     }
 
-    @PutMapping("/comment/{commentId}")
+    @PutMapping("/{commentId}")
     public CommentResponseDTO updateComment(
+            @PathVariable Long postId,
             @PathVariable Long commentId,
             @RequestBody CommentRequestDTO dto) {
-        return commentService.updateComment(commentId, dto);
+        return commentService.updateComment(postId, commentId, dto);
     }
 
-    @DeleteMapping("/comment/{commentId}")
-    public String deleteComment(@PathVariable Long commentId) {
-        commentService.deleteComment(commentId);
+    @DeleteMapping("/{commentId}")
+    public String deleteComment(
+            @PathVariable Long postId,
+            @PathVariable Long commentId) {
+
+        commentService.deleteComment(postId, commentId);
+
         return "Comment deleted successfully";
     }
 }

@@ -11,7 +11,8 @@ public interface CommentService {
 
     List<CommentResponseDTO> getCommentsByPostId(Long postId);
 
-    CommentResponseDTO updateComment(Long commentId, CommentRequestDTO dto);
+    CommentResponseDTO updateComment(
+    	    Long postId, Long commentId, CommentRequestDTO dto);
 
-    void deleteComment(Long commentId);
+    	void deleteComment(Long postId, Long commentId);
 }

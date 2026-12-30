@@ -105,16 +105,21 @@ public class CommentServiceImpl implements CommentService {
 
     @Override
     public CommentResponseDTO updateComment(
-            Long commentId, CommentRequestDTO dto) {
+            Long postId, Long commentId, CommentRequestDTO dto) {
 
         User user = getLoggedInUser();
         Comment comment = getComment(commentId);
 
+        // Verify that the comment belongs to the requested post
+        if (!comment.getPost().getPostId().equals(postId)) {
+            throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Comment not found in this post");
+        }
+
+        // Verify comment ownership
         if (!comment.getUser().getUserId().equals(user.getUserId())) {
             throw new ResponseStatusException(
-                HttpStatus.FORBIDDEN,
-                "You cannot update this comment"
-            );
+                HttpStatus.FORBIDDEN, "You cannot update this comment");
         }
 
         comment.setContent(dto.getContent());
@@ -123,15 +128,19 @@ public class CommentServiceImpl implements CommentService {
     }
 
     @Override
-    public void deleteComment(Long commentId) {
+    public void deleteComment(Long postId, Long commentId) {
+
         User user = getLoggedInUser();
         Comment comment = getComment(commentId);
 
+        if (!comment.getPost().getPostId().equals(postId)) {
+            throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Comment not found in this post");
+        }
+
         if (!comment.getUser().getUserId().equals(user.getUserId())) {
             throw new ResponseStatusException(
-                HttpStatus.FORBIDDEN,
-                "You cannot delete this comment"
-            );
+                HttpStatus.FORBIDDEN, "You cannot delete this comment");
         }
 
         commentRepo.delete(comment);
